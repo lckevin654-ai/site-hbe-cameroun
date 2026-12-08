@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SuperAdmin - HBE</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; padding: 20px; background: #f4f4f4; color: #1E293B; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .tab-btn { padding: 10px 20px; background: #e2e8f0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: #0A2540;}
+        .tab-btn.active { background: #FF6B00; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit;}
+        button.btn-submit { padding: 12px 20px; background: #0A2540; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%;}
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #ddd; }
+        th { background: #0A2540; color: white; }
+        .stat-card { background: #0A2540; color: white; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px;}
+        .stat-card h3 { font-size: 2.5rem; margin: 0; color: #FF6B00;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Tableau de bord - HBE</h2>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('projects')">Gestion des Projets</button>
+        <button class="tab-btn" onclick="openTab('visitors')">Contacts</button>
+        <button class="tab-btn" onclick="openTab('stats')">Audience</button>
+    </div>
+
+    <div id="projects" class="tab-content active">
+        <form id="projectForm">
+            <input type="text" id="title" placeholder="Titre du projet" required>
+            <textarea id="description" placeholder="Description" required></textarea>
+            <input type="text" id="image" placeholder="Nom de l'image (ex: projet-villa.jpg)" required>
+            <select id="category">
+                <option value="btp">BTP & Construction</option>
+                <option value="topographie">Topographie</option>
+                <option value="electricite">Électricité</option>
+                <option value="amenagement">Aménagement</option>
+            </select>
+            <select id="status">
+                <option value="En cours">En cours</option>
+                <option value="Terminé">Terminé</option>
+            </select>
+            <button type="submit" class="btn-submit">Publier le projet</button>
+        </form>
+        <div id="projectList" style="margin-top:20px;"></div>
+    </div>
+
+    <div id="visitors" class="tab-content">
+        <table>
+            <thead><tr><th>Date</th><th>Nom</th><th>Numéro WhatsApp</th></tr></thead>
+            <tbody id="visitorList"></tbody>
+        </table>
+    </div>
+
+    <div id="stats" class="tab-content">
+        <div class="stat-card">
+            <h3 id="totalVisits">0</h3>
+            <p>Vues totales sur le site</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Plus de clé secrète ici ! C'est le navigateur qui gère la session.
+    
+    function openTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+        
+        if(tabName === 'visitors') loadVisitors();
+        else if(tabName === 'stats') loadStats();
+        else loadProjects();
+    }
+
+    // --- PROJETS ---
+    async function loadProjects() {
+        const res = await fetch('/api/projects');
+        const projects = await res.json();
+        document.getElementById('projectList').innerHTML = projects.map(p => `
+            <div style="border-bottom: 1px solid #ddd; padding: 10px 0;">
+                <strong>${p.title}</strong> - <em>${p.category}</em>
+                <span style="padding:2px 8px; border-radius:10px; font-size:0.8rem; color:white; background:${p.status === 'Terminé' ? '#16a34a' : '#f59e0b'};">${p.status}</span>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/admin/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                image: document.getElementById('image').value,
+                category: document.getElementById('category').value,
+                status: document.getElementById('status').value
+            })
+        });
+        if (res.ok) { alert('Publié !'); e.target.reset(); loadProjects(); }
+    });
+
+    // --- VISITEURS ---
+    async function loadVisitors() {
+        const res = await fetch('/api/admin/visitors');
+        const visitors = await res.json();
+        document.getElementById('visitorList').innerHTML = visitors.map(v => `
+            <tr>
+                <td>${new Date(v.date).toLocaleString('fr-FR')}</td>
+                <td>${v.name}</td>
+                <td><a href="https://wa.me/${v.phone}" target="_blank">${v.phone}</a></td>
+            </tr>
+        `).join('');
+    }
+
+    // --- STATS ---
+    async function loadStats() {
+        const res = await fetch('/api/admin/stats');
+        const stats = await res.json();
+        document.getElementById('totalVisits').innerText = stats.total || 0;
+    }
+
+    loadProjects();
+</script>
+</body>
+</html>

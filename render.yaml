@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: hbe-site
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        sync: false # Vous entrerez le mot de passe dans l'interface Render
+    disk:
+      name: hbe-data
+      mountPath: /data
+      sizeGB: 1
