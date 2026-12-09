@@ -2,7 +2,6 @@ require('dotenv').config();
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-const { Client, LocalAuth } = require('whatsapp-web.js'); 
 const qrcode = require('qrcode-terminal');
 const basicAuth = require('express-basic-auth');
 const rateLimit = require('express-rate-limit');
@@ -52,30 +51,9 @@ db.serialize(() => {
     )`);
 });
 
-// ===== WHATSAPP (Désactivé pour le test de déploiement Render) =====
-const waClient = new Client({
-    authStrategy: new LocalAuth({ 
-        dataPath: isProduction ? '/data/whatsapp-session' : './whatsapp-session' 
-    }),
-    puppeteer: {
-        headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process']
-    },
-    webVersionCache: {
-        type: 'remote',
-        remotePath: 'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/2.2412.54.html',
-    }
-});
-
-waClient.on('qr', (qr) => { 
-    qrcode.generate(qr, { small: true }); 
-    console.log('👉 SCANNEZ LE QR CODE WHATSAPP'); 
-});
-waClient.on('ready', () => { 
-    console.log('✅ WhatsApp Prêt !'); 
-});
-
-// ⚠️ DESACTIVÉ POUR LE TEST RENDER (trop gourmand en RAM sur le plan gratuit)
+// ===== WHATSAPP DÉSACTIVÉ (Pas de navigateur pour le plan gratuit Render) =====
+// const { Client, LocalAuth } = require('whatsapp-web.js');
+// const waClient = new Client({ ... });
 // waClient.initialize();
 
 // ===== FICHIERS STATIQUES =====
@@ -121,10 +99,6 @@ app.post('/api/visitors',
         db.run(`INSERT INTO visitors (name, phone, date) VALUES (?, ?, ?)`, [name, phone, date], function(err) {
             if (err) return res.status(500).json({ error: "Erreur" });
             // WhatsApp désactivé pour l'instant
-            // if(waClient.info) {
-            //     const message = `🔥 *Nouveau Contact !*\n👤 ${name}\n📞 ${phone}`;
-            //     waClient.sendMessage('237699436202@c.us', message).catch(console.log);
-            // }
             res.json({ success: true });
         });
 });
