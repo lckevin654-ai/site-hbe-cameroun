@@ -2,13 +2,13 @@ require('dotenv').config();
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-const { Client, LocalAuth } = require('whatsapp-web.js'); // Importation de LocalAuth
+const { Client, LocalAuth } = require('whatsapp-web.js'); 
 const qrcode = require('qrcode-terminal');
 const basicAuth = require('express-basic-auth');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 const { body, validationResult } = require('express-validator');
-const fs = require('fs'); // Pour vérifier si le dossier /data existe
+const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,13 +27,11 @@ app.use('/admin.html', basicAuth({
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 150 });
 app.use('/api/', limiter);
 
-// ===== BASE DE DONNÉES (Sur disque persistant en production) =====
-// On vérifie si le dossier /data existe (sur Render) sinon on utilise le dossier local
+// ===== BASE DE DONNÉES (Sur disque persistant) =====
 const isProduction = process.env.NODE_ENV === 'production';
 const dbDir = isProduction ? '/data' : './';
 const dbPath = path.join(dbDir, 'hbe_database.db');
 
-// Créer le dossier /data s'il n'existe pas (au cas où)
 if (isProduction && !fs.existsSync('/data')) {
     try { fs.mkdirSync('/data'); } catch(e) { console.log("Dossier /data déjà existant"); }
 }
@@ -54,10 +52,10 @@ db.serialize(() => {
     )`);
 });
 
-// ===== WHATSAPP (Session persistante sur disque) =====
+// ===== WHATSAPP (Session persistante corrigée) =====
 const waClient = new Client({
     authStrategy: new LocalAuth({ 
-        dataPath: isProduction ? '/data/.wwebjs_auth' : './.wwebjs_auth' 
+        dataPath: isProduction ? '/data/whatsapp-session' : './whatsapp-session' 
     }),
     puppeteer: {
         headless: true,
@@ -150,7 +148,7 @@ app.get('/api/admin/stats', (req, res) => {
     });
 });
 
-// ===== LANCEMENT (Écoute sur 0.0.0.0 pour Render) =====
+// ===== LANCEMENT (Écoute sur 0.0.0.0) =====
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Serveur actif sur le port ${PORT}`);
 });
