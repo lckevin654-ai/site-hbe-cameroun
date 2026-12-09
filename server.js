@@ -52,7 +52,7 @@ db.serialize(() => {
     )`);
 });
 
-// ===== WHATSAPP (Session persistante corrigée) =====
+// ===== WHATSAPP (Désactivé pour le test de déploiement Render) =====
 const waClient = new Client({
     authStrategy: new LocalAuth({ 
         dataPath: isProduction ? '/data/whatsapp-session' : './whatsapp-session' 
@@ -74,7 +74,9 @@ waClient.on('qr', (qr) => {
 waClient.on('ready', () => { 
     console.log('✅ WhatsApp Prêt !'); 
 });
-waClient.initialize();
+
+// ⚠️ DESACTIVÉ POUR LE TEST RENDER (trop gourmand en RAM sur le plan gratuit)
+// waClient.initialize();
 
 // ===== FICHIERS STATIQUES =====
 app.use(express.static(path.join(__dirname, 'public')));
@@ -118,10 +120,11 @@ app.post('/api/visitors',
         const date = new Date().toISOString();
         db.run(`INSERT INTO visitors (name, phone, date) VALUES (?, ?, ?)`, [name, phone, date], function(err) {
             if (err) return res.status(500).json({ error: "Erreur" });
-            if(waClient.info) {
-                const message = `🔥 *Nouveau Contact !*\n👤 ${name}\n📞 ${phone}`;
-                waClient.sendMessage('237699436202@c.us', message).catch(console.log);
-            }
+            // WhatsApp désactivé pour l'instant
+            // if(waClient.info) {
+            //     const message = `🔥 *Nouveau Contact !*\n👤 ${name}\n📞 ${phone}`;
+            //     waClient.sendMessage('237699436202@c.us', message).catch(console.log);
+            // }
             res.json({ success: true });
         });
 });
@@ -148,7 +151,7 @@ app.get('/api/admin/stats', (req, res) => {
     });
 });
 
-// ===== LANCEMENT (Écoute sur 0.0.0.0) =====
+// ===== LANCEMENT =====
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Serveur actif sur le port ${PORT}`);
 });
