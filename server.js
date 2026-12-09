@@ -2,7 +2,6 @@ require('dotenv').config();
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-const qrcode = require('qrcode-terminal');
 const basicAuth = require('express-basic-auth');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
@@ -26,7 +25,7 @@ app.use('/admin.html', basicAuth({
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 150 });
 app.use('/api/', limiter);
 
-// ===== BASE DE DONNÉES (Sur disque persistant) =====
+// ===== BASE DE DONNÉES =====
 const isProduction = process.env.NODE_ENV === 'production';
 const dbDir = isProduction ? '/data' : './';
 const dbPath = path.join(dbDir, 'hbe_database.db');
@@ -50,11 +49,6 @@ db.serialize(() => {
         page TEXT, date TEXT
     )`);
 });
-
-// ===== WHATSAPP DÉSACTIVÉ (Pas de navigateur pour le plan gratuit Render) =====
-// const { Client, LocalAuth } = require('whatsapp-web.js');
-// const waClient = new Client({ ... });
-// waClient.initialize();
 
 // ===== FICHIERS STATIQUES =====
 app.use(express.static(path.join(__dirname, 'public')));
@@ -98,7 +92,6 @@ app.post('/api/visitors',
         const date = new Date().toISOString();
         db.run(`INSERT INTO visitors (name, phone, date) VALUES (?, ?, ?)`, [name, phone, date], function(err) {
             if (err) return res.status(500).json({ error: "Erreur" });
-            // WhatsApp désactivé pour l'instant
             res.json({ success: true });
         });
 });
