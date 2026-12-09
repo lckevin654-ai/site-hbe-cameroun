@@ -25,13 +25,19 @@ app.use('/admin.html', basicAuth({
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 150 });
 app.use('/api/', limiter);
 
-// ===== BASE DE DONNÉES =====
+// ===== BASE DE DONNÉES (Avec sous-dossier pour permissions Render) =====
 const isProduction = process.env.NODE_ENV === 'production';
 const dbDir = isProduction ? '/data' : './';
-const dbPath = path.join(dbDir, 'hbe_database.db');
+const dbPath = path.join(dbDir, 'hbe_data', 'hbe_database.db');
 
+// Créer le dossier /data s'il n'existe pas
 if (isProduction && !fs.existsSync('/data')) {
     try { fs.mkdirSync('/data'); } catch(e) { console.log("Dossier /data déjà existant"); }
+}
+
+// Créer le sous-dossier hbe_data pour la base de données
+if (!fs.existsSync(path.dirname(dbPath))) {
+    try { fs.mkdirSync(path.dirname(dbPath), { recursive: true }); } catch(e) { console.log("Erreur création dossier BDD:", e.message); }
 }
 
 const db = new sqlite3.Database(dbPath);
