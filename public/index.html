@@ -729,11 +729,14 @@ const pages = {};
 pages.mentions = () => `
 <div class="page-view">
   <section class="page-banner"><div class="container"><h1>Mentions Légales</h1></div></section>
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
   <section class="about"><div class="container" style="max-width:800px;">
     <h2>Éditeur du site</h2>
     <p>HBE (HIGH BUILDING ENGINEERING)<br>Montée Ane Rouge, Yaoundé, Cameroun<br>Email : kamga2010@yahoo.fr</p>
     <h2>Hébergement</h2>
-    <p>Ce site est hébergé par [Nom de l'hébergeur - à remplir plus tard].</p>
+    <p>Ce site est hébergé par Render.</p>
   </div></section>
   ${footerHTML()}
 </div>`;
@@ -741,6 +744,9 @@ pages.mentions = () => `
 pages.confidentialite = () => `
 <div class="page-view">
   <section class="page-banner"><div class="container"><h1>Politique de Confidentialité</h1></div></section>
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
   <section class="about"><div class="container" style="max-width:800px;">
     <h2>Collecte des données</h2>
     <p>Nous collectons votre nom et numéro de téléphone uniquement lorsque vous utilisez le formulaire "Être rappelé". Ces données sont utilisées dans le seul but de vous recontacter pour votre projet.</p>
@@ -753,6 +759,9 @@ pages.confidentialite = () => `
 pages.cgu = () => `
 <div class="page-view">
   <section class="page-banner"><div class="container"><h1>Conditions Générales d'Utilisation</h1></div></section>
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
   <section class="about"><div class="container" style="max-width:800px;">
     <h2>Utilisation du site</h2>
     <p>Le contenu de ce site (textes, images, réalisations) est la propriété exclusive de HBE. Toute reproduction est interdite sans autorisation.</p>
@@ -871,6 +880,10 @@ pages.apropos = () => {
   <section class="page-banner">
     <div class="container"><h1>${L==='fr'?'À propos':'About'}</h1><p>${t.ap_title}</p></div>
   </section>
+  
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
 
   <section class="about">
     <div class="container about-grid">
@@ -924,6 +937,10 @@ pages.services = () => {
     <div class="container"><h1>${t.srv_title}</h1><p>${t.srv_desc}</p></div>
   </section>
 
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
+
   <section class="services">
     <div class="container">
       <div class="section-title">
@@ -958,6 +975,10 @@ pages['service-detail'] = (key='btp') => {
     <section class="page-banner">
       <div class="container"><h1>${s.title}</h1><p>${s.subtitle}</p></div>
     </section>
+
+    <div class="container" style="padding-top: 20px;">
+      <a onclick="navigate('services')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour aux services</a>
+    </div>
 
     <section class="service-detail">
       <div class="container service-detail-grid">
@@ -1012,6 +1033,10 @@ pages.realisations = async () => {
           <div class="container"><h1>${t.real_title}</h1><p>${t.real_desc}</p></div>
         </section>
 
+        <div class="container" style="padding-top: 20px;">
+          <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+        </div>
+
         <section class="portfolio">
           <div class="container">
             <div class="portfolio-filters">
@@ -1058,6 +1083,10 @@ pages.methodologie = () => {
     <div class="container"><h1>${t.met_title}</h1><p>${t.met_desc}</p></div>
   </section>
 
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
+
   <section class="methodology">
     <div class="container">
       <div class="section-title">
@@ -1090,6 +1119,10 @@ pages.stage = () => {
   <section class="page-banner">
     <div class="container"><h1>${t.stg_title}</h1><p>${t.stg_desc}</p></div>
   </section>
+
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
 
   <section class="stage-section">
     <div class="container">
@@ -1128,6 +1161,10 @@ pages.contact = () => {
   <section class="page-banner">
     <div class="container"><h1>${t.ct_title}</h1><p>${t.ct_desc}</p></div>
   </section>
+
+  <div class="container" style="padding-top: 20px;">
+    <a onclick="navigate('accueil')" style="display:inline-flex; align-items:center; gap:8px; color:var(--text-gray); cursor:pointer; font-weight:500; margin-bottom:20px; transition:var(--transition);"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+  </div>
 
   <section class="contact">
     <div class="container contact-grid">
